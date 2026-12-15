@@ -1,0 +1,839 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dům Štrampouch 17</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Celoobrazovková 3D scéna, nad ní jeden plovoucí ovládací panel vlevo nahoře; barvy z cihlové střechy a omítky */
+:root {
+  --bg: #e7ecec;
+  --panel: rgba(249, 250, 248, 0.94);
+  --fg: #1e2829;
+  --muted: #5a6869;
+  --accent: #a8432c;
+  --accent-fg: #ffffff;
+  --line: rgba(30, 40, 41, 0.14);
+  --chip: rgba(30, 40, 41, 0.06);
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141a1b; --panel: rgba(25, 32, 33, 0.92); --fg: #e5ecea; --muted: #9eb0ad;
+    --accent: #e0714f; --accent-fg: #1a0f0b; --line: rgba(229, 236, 234, 0.16); --chip: rgba(229, 236, 234, 0.08); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141a1b; --panel: rgba(25, 32, 33, 0.92); --fg: #e5ecea; --muted: #9eb0ad;
+  --accent: #e0714f; --accent-fg: #1a0f0b; --line: rgba(229, 236, 234, 0.16); --chip: rgba(229, 236, 234, 0.08); color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); overflow: hidden; }
+#scene { position: fixed; inset: 0; }
+#scene canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+.panel {
+  position: fixed; z-index: 5;
+  top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px));
+  width: min(330px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 14px 12px; display: grid; gap: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); backdrop-filter: blur(6px);
+}
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+h1 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; letter-spacing: 0.01em; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 0.78rem; }
+.collapse { border: 0; background: var(--chip); color: var(--fg); border-radius: 8px; width: 30px; height: 26px; cursor: pointer; font-size: 0.9rem; }
+.seg2 { grid-template-columns: 1fr 1fr !important; }
+.seg { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--chip); border-radius: 9px; padding: 3px; gap: 3px; }
+.seg button {
+  border: 0; border-radius: 7px; padding: 8px 6px; font: 600 0.86rem var(--font-body); cursor: pointer;
+  background: transparent; color: var(--fg);
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+label.lbl { display: grid; gap: 5px; font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+select {
+  font: 500 0.9rem var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; width: 100%; text-transform: none; letter-spacing: 0;
+}
+details { font-size: 0.84rem; line-height: 1.45; }
+summary { cursor: pointer; font-weight: 600; }
+details ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+details li { margin: 2px 0; }
+kbd { font: 600 0.75rem var(--font-body); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--fg); background: var(--bg); }
+.cuts { display: grid; gap: 10px; }
+.cut { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 8px; font-size: 0.84rem; }
+.cut .name { grid-column: 1 / 3; display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.cut .val { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.78rem; text-align: right; }
+.cut input[type="range"] { grid-column: 1 / 3; width: 100%; accent-color: var(--accent); margin: 0; }
+.cut input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.mini { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 7px; padding: 5px 8px; font: 500 0.78rem var(--font-body); cursor: pointer; }
+.mini:disabled { opacity: 0.45; cursor: default; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.status { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+button:focus-visible, select:focus-visible, summary:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel.min > :not(.head) { display: none; }
+.loader {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--bg);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.loader-box { width: min(360px, 100%); display: grid; gap: 10px; text-align: center; }
+.loader-box strong { font-family: var(--font-display); font-size: 1.2rem; }
+.bar { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.joy {
+  position: fixed; z-index: 4; width: 110px; height: 110px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7); background: rgba(0, 0, 0, 0.18); pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.joy > i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }
+.hint {
+  position: fixed; z-index: 4; left: 50%; transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px);
+  background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; font-size: 0.82rem; text-align: center;
+}
+@media (max-width: 520px) {
+  .panel { padding: 10px; gap: 9px; }
+  details { display: none; }
+}
+</style>
+
+<div id="scene"></div>
+
+<section class="panel" id="panel" aria-label="Ovládání modelu">
+  <div class="head">
+    <div>
+      <h1 id="title">Dům Štrampouch 17</h1>
+      <div class="sub" id="subtitle">3D model domu a hospodářských budov</div>
+    </div>
+    <button class="collapse" id="collapse" type="button" aria-expanded="true" title="Skrýt panel">–</button>
+  </div>
+  <div class="seg seg2" role="group" aria-label="Model">
+    <button type="button" id="vCh" aria-pressed="false">Château Štrampouch</button>
+    <button type="button" id="vDum" aria-pressed="true">Dům Štrampouch 17</button>
+  </div>
+  <div class="seg" role="group" aria-label="Režim">
+    <button type="button" id="mOrbit" aria-pressed="true">Otáčet</button>
+    <button type="button" id="mWalk" aria-pressed="false">Chodit</button>
+    <button type="button" id="mCut" aria-pressed="false">Řezat</button>
+  </div>
+  <div class="cuts" id="cuts" hidden>
+    <div class="presets" role="group" aria-label="Rychlé řezy">
+      <button type="button" class="mini" data-preset="p0">Půdorys sklepa</button>
+      <button type="button" class="mini" data-preset="p1">Půdorys přízemí</button>
+      <button type="button" class="mini" data-preset="p2">Půdorys patra</button>
+      <button type="button" class="mini" data-preset="rez">Řez domem</button>
+      <button type="button" class="mini" data-preset="off">Vypnout řezy</button>
+    </div>
+    <div class="cut">
+      <label class="name" for="cZon"><input type="checkbox" id="cZon">Vodorovný řez (výška)</label>
+      <button type="button" class="mini" id="cZflip" title="Ponechat druhou stranu řezu">Otočit</button>
+      <input type="range" id="cZ" aria-label="Výška vodorovného řezu" min="-3" max="10" step="0.05" value="1.5">
+      <span class="val" id="cZv"></span>
+    </div>
+    <div class="cut">
+      <label class="name" for="cXon"><input type="checkbox" id="cXon">Svislý řez od ulice do dvora</label>
+      <button type="button" class="mini" id="cXflip" title="Ponechat druhou stranu řezu">Otočit</button>
+      <input type="range" id="cX" aria-label="Poloha svislého řezu od ulice" min="-14" max="38" step="0.05" value="5">
+      <span class="val" id="cXv"></span>
+    </div>
+    <div class="cut">
+      <label class="name" for="cYon"><input type="checkbox" id="cYon">Svislý řez podél ulice</label>
+      <button type="button" class="mini" id="cYflip" title="Ponechat druhou stranu řezu">Otočit</button>
+      <input type="range" id="cY" aria-label="Poloha svislého řezu podél ulice" min="-12" max="29" step="0.05" value="5">
+      <span class="val" id="cYv"></span>
+    </div>
+  </div>
+  <label class="lbl" for="place">Přejít na místo
+    <select id="place"></select>
+  </label>
+  <details id="help" open>
+    <summary>Ovládání</summary>
+    <ul id="helpOrbit">
+      <li>Tažení levým tlačítkem: otáčení</li>
+      <li>Tažení pravým tlačítkem: posun</li>
+      <li>Kolečko myši: přiblížení</li>
+      <li>Na telefonu: jeden prst otáčí, dva prsty posouvají a přibližují</li>
+    </ul>
+    <ul id="helpCut" hidden>
+      <li>Zaškrtněte řez a posuňte jezdec; „Otočit“ ponechá druhou polovinu</li>
+      <li>Řezy lze kombinovat, model se přitom dál otáčí myší</li>
+      <li>Přeřezané konstrukce jsou vybarvené tmavě</li>
+    </ul>
+    <ul id="helpWalk" hidden>
+      <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> nebo šipky: chůze, <kbd>Shift</kbd> rychleji</li>
+      <li>Tažení myší: rozhlížení</li>
+      <li>Kolečko myši nebo <kbd>+</kbd> <kbd>−</kbd>: přiblížení a oddálení pohledu, <kbd>0</kbd> zpět</li>
+      <li>Schody vyjdete, stěnami neprojdete, dveřmi ano</li>
+      <li>Na telefonu: levý palec chodí, pravý se rozhlíží, dva prsty vpravo přibližují</li>
+    </ul>
+  </details>
+  <div class="status" id="status">Celkový pohled</div>
+</section>
+
+<div class="loader" id="loader">
+  <div class="loader-box">
+    <strong>Načítám model</strong>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="sub" id="loadText">0 %</div>
+  </div>
+</div>
+<div class="joy" id="joy" hidden><i id="joyKnob"></i></div>
+<div class="hint" id="hint" hidden></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.js",
+  "three/addons/": "./lib/jsm/",
+  "three-mesh-bvh": "./lib/three-mesh-bvh.module.js"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
+
+// Souřadnice modelu: x od uliční fasády do hloubky, y podél ulice, z nahoru (metry). glTF má osu Y nahoru.
+const V = (x, y, z) => new THREE.Vector3(x, z, -y);
+
+const EYE = 1.65, STEP = 0.40, RADIUS = 0.28;
+const PLACES = [
+  { id: 'celek', name: 'Celkový pohled (otáčení)', orbit: true },
+  { id: 'ulice', name: 'Ulice před domem', p: [-8.5, 5.5, 0.3], look: [3, 5.5] },
+  { id: 'vstup', name: 'Vstup do domu', p: [7.6, 13.7, 0.3], look: [7.6, 10] },
+  { id: 'kuchyn', name: 'Přízemí – obytná kuchyň', p: [4.7, 9.9, 0.5], look: [1.2, 6.8], only: 'dum' },
+  { id: 'obyvak', name: 'Patro – obývací pokoj', p: [3.8, 10.1, 3.4], look: [1.0, 7.0], only: 'dum' },
+  { id: 'predsin', name: 'Patro – předsíň a chodba', p: [4.6, 5.3, 3.4], look: [8.0, 4.3], only: 'dum' },
+  { id: 'kuchkout', name: 'Patro – kuchyňský kout s dřezem', p: [7.9, 9.2, 3.4], look: [7.0, 6.15], only: 'dum' },
+  { id: 'koupelna', name: 'Patro – koupelna', p: [7.0, 2.9, 3.4], look: [7.0, 0.5], only: 'dum' },
+  { id: 'c_hala', name: 'Přízemí – hala se zbrojí', p: [4.7, 4.3, 0.5], look: [7.9, 5.3], only: 'ch' },
+  { id: 'c_kuch', name: 'Přízemí – zámecká kuchyně', p: [1.0, 6.7, 0.5], look: [4.5, 9.8], only: 'ch' },
+  { id: 'c_lov', name: 'Přízemí – lovecký salon', p: [2.3, 5.2, 0.5], look: [2.3, 0.6], only: 'ch' },
+  { id: 'c_oranz', name: 'Přízemí – oranžérie', p: [6.5, 9.3, 0.5], look: [8.3, 6.4], only: 'ch' },
+  { id: 'c_bil', name: 'Přízemí – rytířský sál', p: [8.6, 5.2, 0.5], look: [10.5, 0.8], only: 'ch' },
+  { id: 'c_salon', name: 'Patro – barokní salon', p: [4.0, 6.55, 3.4], look: [1.0, 10.2], only: 'ch' },
+  { id: 'c_lozn', name: 'Patro – královská ložnice', p: [3.3, 5.1, 3.4], look: [1.6, 0.6], only: 'ch' },
+  { id: 'c_chodba', name: 'Patro – galerie krav', p: [4.6, 5.3, 3.4], look: [8.0, 4.3], only: 'ch' },
+  { id: 'c_jid', name: 'Patro – vinárna (degustační místnost)', p: [7.75, 6.80, 3.4], look: [7.3, 9.6], only: 'ch' },
+  { id: 'c_koup', name: 'Patro – koupelna', p: [6.6, 3.0, 3.4], look: [7.4, 0.6], only: 'ch' },
+  { id: 'c_prac', name: 'Patro – geologická expozice', p: [8.6, 5.3, 3.4], look: [10.9, 1.0], only: 'ch' },
+  { id: 'c_bazen', name: 'Sklep – bazénová hala', p: [2.1, 10.1, -2.3], look: [2.1, 0.8], only: 'ch' },
+  { id: 'c_vino', name: 'Sklep – vinný sklep', p: [7.3, 6.5, -2.3], look: [4.6, 10.2], only: 'ch' },
+  { id: 'c_spa', name: 'Sklep – sauna', p: [8.6, 5.3, -2.3], look: [10.5, 1.2], only: 'ch' },
+  { id: 'terasa', name: 'Terasa', p: [7.5, 10.2, 3.4], look: [7.5, 12] },
+  { id: 'dvur', name: 'Dvůr', p: [15.5, 9.2, 0.3], look: [8, 7] },
+  { id: 'chlev', name: 'Chlév', p: [20.0, 3.0, 0.4], look: [14, 3.0] },
+  { id: 'stodola', name: 'Stodola – vjezd', p: [6.2, 18.2, 0.3], look: [6.2, 21.5] },
+];
+
+const $ = (id) => document.getElementById(id);
+const host = $('scene');
+const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(host.clientWidth, host.clientHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;          // slunce i model stojí: mapa stínů se přepočítá jen po načtení modelu (poloviční zátěž grafiky)
+renderer.domElement.tabIndex = 0;
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const SKY = 0xc8dae8;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 70, 220);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const hemi = new THREE.HemisphereLight(0xe8f1ff, 0x8f8b75, 1.5);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+const center = V(12, 10, 0);
+sun.position.copy(center).add(V(-28, -36, 55));
+sun.target.position.copy(center);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 160 });
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+const lamp = new THREE.PointLight(0xfff3e2, 0, 9, 2);   // světlo „s sebou“ při chůzi, aby nebyly interiéry tmavé
+scene.add(lamp);
+
+const camera = new THREE.PerspectiveCamera(60, host.clientWidth / host.clientHeight, 0.05, 400);
+camera.rotation.order = 'YXZ';
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+orbit.maxPolarAngle = Math.PI * 0.49;
+orbit.minDistance = 2; orbit.maxDistance = 120;
+// ---------- překreslování jen při změně (šetří grafiku, ovládání zůstává svižné i na slabších počítačích)
+let dirty = 10;
+function markDirty(n = 3) { dirty = Math.max(dirty, n); }
+for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'keyup', 'input', 'change', 'click', 'touchmove'])
+  addEventListener(ev, () => markDirty(), { capture: true, passive: true });
+orbit.addEventListener('change', () => markDirty());
+// ---------- plynulé přibližování kolečkem myši: každý krok kolečka se omezí a kamera k cíli dojede plynule
+// (vestavěné přibližování v OrbitControls r160 skáče o velký kus při zmenšené stránce nebo u myší s velkým krokem)
+let zoomGoal = null;
+host.addEventListener('wheel', (e) => {
+  if (mode !== 'walk' && !orbit.enabled) return;
+  e.preventDefault(); e.stopPropagation();
+  let d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  if (e.ctrlKey) d *= 2.5;                                        // sevření prstů na touchpadu
+  d = Math.max(-240, Math.min(240, d));
+  if (mode === 'walk') { setFovGoal(fovGoal * Math.exp(d * 0.0011)); return; }   // při chůzi: přiblížení pohledu (užší zorný úhel)
+  const cur = zoomGoal !== null ? zoomGoal : camera.position.distanceTo(orbit.target);
+  zoomGoal = THREE.MathUtils.clamp(cur * Math.exp(d * 0.0011), orbit.minDistance, orbit.maxDistance);
+  markDirty();
+}, { capture: true, passive: false });
+// ---------- přiblížení pohledu při chůzi: zúžení zorného úhlu jako u dalekohledu (kamera zůstává na místě)
+const FOV0 = 60, FOV_MIN = 20, FOV_MAX = 90;
+let fovGoal = FOV0;
+function setFovGoal(f, quiet) {
+  fovGoal = THREE.MathUtils.clamp(f, FOV_MIN, FOV_MAX);
+  markDirty();
+  if (!quiet) {
+    const k = Math.tan(THREE.MathUtils.degToRad(FOV0 / 2)) / Math.tan(THREE.MathUtils.degToRad(fovGoal / 2));
+    showHint(Math.abs(k - 1) < 0.02 ? 'Běžný pohled' : (k > 1 ? 'Přiblížení ' : 'Oddálení ') + (k > 1 ? k : 1 / k).toFixed(1).replace('.', ',') + '×' + ' · 0 = zpět');
+  }
+}
+function resetFov() { fovGoal = FOV0; camera.fov = FOV0; camera.updateProjectionMatrix(); markDirty(); }
+function stepFov(dtc) {
+  if (camera.fov === fovGoal) return;
+  let f = fovGoal + (camera.fov - fovGoal) * Math.exp(-dtc / 0.085);
+  if (Math.abs(f - fovGoal) < 0.02) f = fovGoal;
+  camera.fov = f; camera.updateProjectionMatrix(); markDirty();
+}
+function finishZoom() {
+  if (zoomGoal === null) return;
+  const off = camera.position.clone().sub(orbit.target);
+  camera.position.copy(orbit.target).addScaledVector(off.normalize(), zoomGoal);
+  zoomGoal = null;
+}
+orbit.addEventListener('start', finishZoom);
+function stepZoom(dtc) {
+  if (zoomGoal === null) return;
+  const off = camera.position.clone().sub(orbit.target);
+  const cur = off.length();
+  let nd = zoomGoal + (cur - zoomGoal) * Math.exp(-dtc / 0.085);
+  if (Math.abs(nd - zoomGoal) < 0.001 * zoomGoal + 0.001) { nd = zoomGoal; zoomGoal = null; }
+  camera.position.copy(orbit.target).addScaledVector(off.divideScalar(cur), nd);
+  markDirty();
+}
+window.__viewer = { camera, orbit, renderer, get zoomGoal() { return zoomGoal; } };   // pro diagnostiku
+function overview() {
+  zoomGoal = null;
+  camera.position.copy(V(-16, -14, 17));
+  orbit.target.copy(V(10, 9, 1.5));
+  orbit.update();
+}
+overview();
+
+// ---------- načtení modelu ----------
+const colliders = [];
+// Model je uložený jako glTF JSON s binárními daty v base64. Stránka smí stahovat jen vlastní soubory,
+// proto se data dekódují tady a celý model se předá zavaděči jako GLB v paměti (bez data:/blob: požadavků).
+function setProgress(f) {
+  const pct = Math.max(0, Math.min(100, Math.round(f * 100)));
+  $('barFill').style.width = pct + '%';
+  $('loadText').textContent = pct < 100 ? pct + ' %' : 'Připravuji scénu…';
+}
+async function fetchBytes(url, done0, share, total) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('soubor ' + url + ' nebyl nalezen (' + res.status + ')');
+  const len = Number(res.headers.get('content-length')) || total;
+  if (!(res.body && res.body.getReader)) { const t = new Uint8Array(await res.arrayBuffer()); setProgress(done0 + share); return t; }
+  const reader = res.body.getReader(); const parts = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length; setProgress(Math.min(0.99, done0 + share * got / Math.max(len, got)));
+  }
+  const all = new Uint8Array(got); let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.length; }
+  return all;
+}
+async function fetchText(url, done0, share, total) { return new TextDecoder().decode(await fetchBytes(url, done0, share, total)); }
+function b64(str) {
+  const raw = atob(str);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+async function fetchModel(pre) {
+  // model je rozdělený: <pre>model.json (popis scény) a části binárních dat v base64 (<pre>part1.txt, <pre>part2.txt …)
+  const json = JSON.parse(await fetchText('data/' + pre + 'model.json', 0, 0.04, 400000));
+  const nparts = json.buffers[0].extras.parts;
+  const chunks = [];
+  for (let k = 0; k < nparts; k++) {
+    chunks.push(await fetchBytes('data/' + pre + 'part' + (k + 1) + '.bin', 0.04 + 0.96 * k / nparts, 0.96 / nparts, 6000000));
+  }
+  setProgress(1);
+  await new Promise((r) => setTimeout(r, 30));
+  delete json.buffers[0].extras;
+  const blen = chunks.reduce((a, c) => a + c.length, 0);
+  const bin = new Uint8Array(blen); let o = 0;
+  for (const c of chunks) { bin.set(c, o); o += c.length; }
+  const enc = new TextEncoder().encode(JSON.stringify(json));
+  const jl = (enc.length + 3) & ~3, bl = (bin.length + 3) & ~3;
+  const glb = new ArrayBuffer(12 + 8 + jl + 8 + bl);
+  const dv = new DataView(glb), u8 = new Uint8Array(glb);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.byteLength, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
+  u8.fill(0x20, 20, 20 + jl); u8.set(enc, 20);
+  dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true);
+  u8.set(bin, 28 + jl);
+  return glb;
+}
+const gltfLoader = new GLTFLoader();
+// textury: obrázky z binárních dat modelu se dekódují přímo z paměti (createImageBitmap z Blobu) – bez blob:/data: adres,
+// které prostředí stránky může přesměrovat nebo zablokovat
+gltfLoader.register((parser) => {
+  const orig = parser.loadImageSource.bind(parser);
+  parser.loadImageSource = function (sourceIndex, loader) {
+    const def = parser.json.images[sourceIndex];
+    if (def.bufferView === undefined || typeof createImageBitmap === 'undefined') return orig(sourceIndex, loader);
+    if (parser.sourceCache[sourceIndex] !== undefined) return parser.sourceCache[sourceIndex].then((t) => t.clone());
+    const pr = parser.getDependency('bufferView', def.bufferView)
+      .then((bv) => createImageBitmap(new Blob([bv], { type: def.mimeType }), { premultiplyAlpha: 'none' }))
+      .then((bmp) => {
+        const tex = new THREE.Texture(bmp);
+        tex.needsUpdate = true;
+        tex.userData.mimeType = def.mimeType;
+        return tex;
+      })
+      .catch((err) => { console.error('Textura ' + sourceIndex + ' se nenačetla', err); throw err; });
+    parser.sourceCache[sourceIndex] = pr;
+    return pr;
+  };
+  return { name: 'textury_z_pameti' };
+});
+// dvě varianty modelu: Château (zámecký interiér, výchozí) a původní dům podle fotek
+const VARIANTS = {
+  ch: { pre: 'c_', title: 'Château Štrampouch', sub: 'Zámecký interiér, exteriér beze změny' },
+  dum: { pre: '', title: 'Dům Štrampouch 17', sub: '3D model domu a hospodářských budov' },
+};
+let variant = 'dum', root = null, loading = false;
+const cache = {};
+function loadVariant(v) {
+  if (loading) return;
+  loading = true; variant = v;
+  $('vCh').setAttribute('aria-pressed', v === 'ch'); $('vDum').setAttribute('aria-pressed', v === 'dum');
+  $('title').textContent = VARIANTS[v].title; $('subtitle').textContent = VARIANTS[v].sub;
+  document.title = VARIANTS[v].title;
+  if (root) { scene.remove(root); root = null; }
+  markDirty(5);
+  colliders.length = 0; modelMats.length = 0; transparentMeshes.length = 0;
+  fillPlaces();
+  if (cache[v]) { onModel(cache[v]); loading = false; return; }
+  $('loader').hidden = false; setProgress(0);
+  fetchModel(VARIANTS[v].pre)
+    .then((glb) => new Promise((resolve, reject) => gltfLoader.parse(glb, '', resolve, reject)))
+    .then((g) => { cache[v] = g; onModel(g); })
+    .catch((err) => {
+      $('loadText').textContent = 'Model se nepodařilo načíst: ' + (err && err.message ? err.message : err) + '. Obnovte stránku.';
+    })
+    .finally(() => { loading = false; });
+}
+function onModel(gltf) {
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    o.castShadow = !mats.some((m) => m.transparent);
+    o.receiveShadow = true;
+    if (mats.some((m) => m.transparent)) transparentMeshes.push(o);
+    for (const m of mats) {
+      if (!modelMats.includes(m)) modelMats.push(m);
+      m.envMapIntensity = m.metalness > 0.5 ? 0.9 : 0.3;      // kovy (zlato, ocel zbroje) potřebují odrazy okolí, jinak jsou ploché
+      if (m.map) m.map.anisotropy = maxAniso;
+    }
+    let p = o, isDoor = false;
+    while (p) { if (p.userData && p.userData.ifcClass === 'IfcDoor') { isDoor = true; break; } p = p.parent; }
+    o.geometry.computeBoundsTree();
+    if (!isDoor) colliders.push(o);
+  });
+  scene.add(gltf.scene);
+  renderer.shadowMap.needsUpdate = true;                 // stíny nového modelu
+  markDirty(30);
+  root = gltf.scene;
+  updateCuts();
+  $('loader').hidden = true;
+  if (mode === 'walk') {
+    // přepnutí varianty při chůzi: zůstat na stejném místě a se stejným pohledem, jen dosednout na podlahu nového modelu
+    let g = groundBelow(feet, 0.35);
+    if (g === null) g = groundBelow(feet, 1.2);
+    if (g !== null) feet.y = g;
+    vy = 0;
+    placeCamera();
+  }
+}
+
+// ---------- řezy ----------
+// tři roviny řezu v souřadnicích modelu: z = výška, x = hloubka od uliční fasády, y = podél ulice
+const CUTS = {
+  Z: { plane: new THREE.Plane(), on: false, flip: false, axis: new THREE.Vector3(0, 1, 0), unit: 'výška' },
+  X: { plane: new THREE.Plane(), on: false, flip: false, axis: new THREE.Vector3(1, 0, 0), unit: 'od ulice' },
+  Y: { plane: new THREE.Plane(), on: false, flip: false, axis: new THREE.Vector3(0, 0, -1), unit: 'podél ulice' },
+};
+const activePlanes = [];
+// vyplnění řezu (stencil): pro každou rovinu se spočítá, kde je řez uvnitř těles, a tam se vykreslí tmavá plocha
+renderer.localClippingEnabled = true;
+const stOp = (op) => ({ stencilFail: op, stencilZFail: op, stencilZPass: op });
+const sBack = new THREE.MeshBasicMaterial({ side: THREE.BackSide, colorWrite: false, depthWrite: false, depthTest: false,
+  stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, ...stOp(THREE.IncrementWrapStencilOp) });
+const sFront = new THREE.MeshBasicMaterial({ side: THREE.FrontSide, colorWrite: false, depthWrite: false, depthTest: false,
+  stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, ...stOp(THREE.DecrementWrapStencilOp) });
+const capScene = new THREE.Scene();
+const caps = {};
+for (const k of ['Z', 'X', 'Y']) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0x3f3632, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 0,
+    stencilFunc: THREE.NotEqualStencilFunc, ...stOp(THREE.ReplaceStencilOp) });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), mat);
+  mesh.visible = false;
+  capScene.add(mesh);
+  caps[k] = mesh;
+}
+let cutting = false;
+const modelMats = [];
+const transparentMeshes = [];
+function fmt(v) { return v.toFixed(2).replace('.', ',') + ' m'; }
+function updateCuts() {
+  markDirty(5);
+  activePlanes.length = 0;
+  for (const k of ['Z', 'X', 'Y']) {
+    const c = CUTS[k];
+    const v = parseFloat($('c' + k).value);
+    // ponechá stranu pod (resp. před) rovinou; „Otočit“ ponechá druhou stranu
+    const sgn = c.flip ? 1 : -1;
+    c.plane.normal.copy(c.axis).multiplyScalar(sgn);
+    c.plane.constant = -sgn * v;
+    $('c' + k + 'v').textContent = (k === 'Z' ? 'výška ' : '') + fmt(v);
+    $('c' + k + 'flip').disabled = !c.on;
+    if (c.on && mode === 'cut') activePlanes.push(c.plane);
+  }
+  cutting = activePlanes.length > 0;
+  sun.castShadow = !cutting;
+  for (const k of ['Z', 'X', 'Y']) {
+    const c = CUTS[k], cap = caps[k];
+    cap.visible = false;
+    if (!(c.on && mode === 'cut')) continue;
+    cap.visible = true;
+    cap.position.copy(c.plane.normal).multiplyScalar(-c.plane.constant);
+    cap.lookAt(cap.position.clone().add(c.plane.normal));
+    cap.material.clippingPlanes = activePlanes.filter((p) => p !== c.plane);
+  }
+}
+for (const k of ['Z', 'X', 'Y']) {
+  $('c' + k).addEventListener('input', () => { if (!CUTS[k].on) { CUTS[k].on = true; $('c' + k + 'on').checked = true; } updateCuts(); });
+  $('c' + k + 'on').addEventListener('change', (e) => { CUTS[k].on = e.target.checked; updateCuts(); });
+  $('c' + k + 'flip').addEventListener('click', () => { CUTS[k].flip = !CUTS[k].flip; updateCuts(); });
+}
+function setCut(k, on, v, flip) {
+  CUTS[k].on = on; CUTS[k].flip = !!flip; $('c' + k + 'on').checked = on;
+  if (v !== undefined) $('c' + k).value = v;
+}
+document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+  const p = b.dataset.preset;
+  if (p === 'p1') { setCut('Z', true, 1.6); setCut('X', false); setCut('Y', false); topView(5.5, 5.5); }
+  else if (p === 'p2') { setCut('Z', true, 4.5); setCut('X', false); setCut('Y', false); topView(5.5, 5.5); }
+  else if (p === 'p0') { setCut('Z', true, -0.6); setCut('X', false); setCut('Y', false); topView(5.5, 5.5); }
+  else if (p === 'rez') { setCut('Z', false); setCut('X', false); setCut('Y', true, 4.6, true); camera.position.copy(V(3, -6, 4.5)); orbit.target.copy(V(5.5, 5, 2.6)); orbit.update(); }
+  else { setCut('Z', false); setCut('X', false); setCut('Y', false); }
+  updateCuts();
+}));
+function topView(x, y) {
+  zoomGoal = null;
+  camera.position.copy(V(x - 3, y - 10, 16)); orbit.target.copy(V(x, y, 0.5)); orbit.update();
+}
+
+// ---------- režimy ----------
+let mode = 'orbit';
+const feet = new THREE.Vector3();
+let yaw = 0, pitch = 0, vy = 0;
+const isTouch = matchMedia('(pointer: coarse)').matches;
+
+function setMode(m) {
+  mode = m;
+  $('mOrbit').setAttribute('aria-pressed', String(m === 'orbit'));
+  $('mWalk').setAttribute('aria-pressed', String(m === 'walk'));
+  $('mCut').setAttribute('aria-pressed', String(m === 'cut'));
+  $('helpOrbit').hidden = m !== 'orbit';
+  $('helpWalk').hidden = m !== 'walk';
+  $('helpCut').hidden = m !== 'cut';
+  $('cuts').hidden = m !== 'cut';
+  if (m === 'cut') $('help').open = !isTouch;
+  orbit.enabled = m !== 'walk';
+  zoomGoal = null; markDirty(5);
+  if (m !== 'walk') resetFov();
+  lamp.intensity = m === 'walk' ? 2.2 : 0;
+  updateCuts();
+  if (m !== 'walk') {
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    orbit.target.copy(camera.position).addScaledVector(dir, 8);
+    orbit.update();
+    showHint('');
+  } else {
+    if (isTouch) showHint('Levý palec: chůze · pravý: rozhlížení');
+    else showHint('W A S D nebo šipky: chůze · tažení myší: rozhlížení · kolečko: přiblížení');
+  }
+}
+let hintTimer = 0;
+function showHint(t) {
+  const h = $('hint');
+  if (!t) { h.hidden = true; return; }
+  h.textContent = t; h.hidden = false;
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => { h.hidden = true; }, 5000);
+}
+
+const down = new THREE.Vector3(0, -1, 0);
+const ray = new THREE.Raycaster();
+ray.firstHitOnly = true;
+function hitFrom(origin, dir, far) {
+  ray.set(origin, dir); ray.near = 0; ray.far = far;
+  const h = ray.intersectObjects(colliders, false);
+  return h.length ? h[0] : null;
+}
+function groundBelow(pos, rise) {
+  const h = hitFrom(new THREE.Vector3(pos.x, pos.y + rise, pos.z), down, 60);
+  return h ? h.point.y : null;
+}
+
+function goPlace(id) {
+  const pl = PLACES.find((q) => q.id === id);
+  if (!pl) return;
+  if (pl.orbit) { setMode('orbit'); overview(); $('status').textContent = 'Celkový pohled'; return; }
+  const [x, y, z] = pl.p;
+  resetFov();
+  feet.copy(V(x, y, z));
+  const g = groundBelow(feet, 1.2);
+  if (g !== null) feet.y = g;
+  vy = 0;
+  const t = V(pl.look[0], pl.look[1], 0);
+  yaw = Math.atan2(-(t.x - feet.x), -(t.z - feet.z));
+  pitch = -0.05;
+  setMode('walk');
+  placeCamera();
+  $('status').textContent = pl.name;
+}
+function placeCamera() {
+  camera.position.set(feet.x, feet.y + EYE, feet.z);
+  camera.rotation.set(pitch, yaw, 0);
+  lamp.position.copy(camera.position);
+}
+
+const sel = $('place');
+function fillPlaces() {
+  const list = PLACES.filter((p) => !p.only || p.only === variant);
+  const keep = sel.value;
+  sel.textContent = '';
+  for (const p of list) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; sel.appendChild(o); }
+  sel.value = list.some((p) => p.id === keep) ? keep : 'celek';
+}
+$('vCh').addEventListener('click', () => { if (variant !== 'ch') loadVariant('ch'); });
+$('vDum').addEventListener('click', () => { if (variant !== 'dum') loadVariant('dum'); });
+sel.addEventListener('change', () => { goPlace(sel.value); renderer.domElement.focus(); });
+loadVariant('dum');
+$('mOrbit').addEventListener('click', () => { setMode('orbit'); $('status').textContent = 'Otáčení'; sel.value = 'celek'; });
+$('mCut').addEventListener('click', () => {
+  if (mode === 'cut') return;
+  const fresh = !CUTS.Z.on && !CUTS.X.on && !CUTS.Y.on;
+  if (fresh) setCut('Z', true, 1.6);
+  setMode('cut');
+  if (fresh) topView(5.5, 5.5);
+  $('status').textContent = 'Řezy modelem';
+  sel.value = 'celek';
+});
+$('mWalk').addEventListener('click', () => {
+  if (mode === 'walk') return;
+  // začít chodit u místa nejbližšího pohledu, jinak před domem
+  goPlace(sel.value && sel.value !== 'celek' ? sel.value : 'vstup');
+  if (sel.value === 'celek') sel.value = 'vstup';
+});
+$('collapse').addEventListener('click', () => {
+  const pnl = $('panel'); const min = pnl.classList.toggle('min');
+  $('collapse').textContent = min ? '+' : '–';
+  $('collapse').setAttribute('aria-expanded', String(!min));
+  $('collapse').title = min ? 'Zobrazit panel' : 'Skrýt panel';
+});
+
+// ---------- vstupy pro chůzi ----------
+const keys = new Set();
+addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLSelectElement) return;
+  keys.add(e.code);
+  if (mode === 'walk' && (e.key === '+' || e.key === '-' || e.key === '0')) {
+    e.preventDefault();
+    if (e.key === '0') setFovGoal(FOV0); else setFovGoal(fovGoal * (e.key === '+' ? 0.8 : 1.25));
+  }
+  if (mode === 'walk' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+
+let look = null, stick = null, pinch = null;
+const stickVec = new THREE.Vector2();
+const cvs = renderer.domElement;
+cvs.addEventListener('pointerdown', (e) => {
+  if (mode !== 'walk') return;
+  cvs.focus();
+  if (e.pointerType === 'touch' && e.clientX < innerWidth / 2 && !stick) {
+    stick = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    const j = $('joy'); j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.hidden = false;
+    $('joyKnob').style.transform = '';
+  } else if (!look) {
+    look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  } else if (e.pointerType === 'touch' && !pinch) {                // druhý prst na pravé straně: přiblížení roztažením prstů
+    pinch = { id: e.pointerId, x: e.clientX, y: e.clientY, d0: Math.max(20, Math.hypot(e.clientX - look.x, e.clientY - look.y)), f0: fovGoal };
+  }
+  cvs.setPointerCapture(e.pointerId);
+});
+cvs.addEventListener('pointermove', (e) => {
+  if (mode !== 'walk') return;
+  if (stick && e.pointerId === stick.id) {
+    const dx = e.clientX - stick.x, dy = e.clientY - stick.y;
+    const len = Math.hypot(dx, dy), max = 45, k = len > max ? max / len : 1;
+    stickVec.set((dx * k) / max, (-dy * k) / max);
+    $('joyKnob').style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+  } else if (pinch && (e.pointerId === pinch.id || (look && e.pointerId === look.id))) {
+    if (e.pointerId === pinch.id) { pinch.x = e.clientX; pinch.y = e.clientY; } else { look.x = e.clientX; look.y = e.clientY; }
+    setFovGoal(pinch.f0 * pinch.d0 / Math.max(20, Math.hypot(pinch.x - look.x, pinch.y - look.y)), true);
+  } else if (look && e.pointerId === look.id) {
+    const s = (e.pointerType === 'touch' ? 0.006 : 0.0035) * camera.fov / FOV0;      // při přiblížení jemnější rozhlížení
+    yaw -= (e.clientX - look.x) * s;
+    pitch = Math.max(-1.45, Math.min(1.45, pitch - (e.clientY - look.y) * s));
+    look.x = e.clientX; look.y = e.clientY;
+  }
+});
+function endPointer(e) {
+  if (stick && e.pointerId === stick.id) { stick = null; stickVec.set(0, 0); $('joy').hidden = true; }
+  if (pinch && (e.pointerId === pinch.id || (look && e.pointerId === look.id))) pinch = null;
+  if (look && e.pointerId === look.id) look = null;
+}
+cvs.addEventListener('pointerup', endPointer);
+cvs.addEventListener('pointercancel', endPointer);
+cvs.addEventListener('contextmenu', (e) => { if (mode === 'walk') e.preventDefault(); });
+
+// ---------- pohyb s kolizemi ----------
+const tmpO = new THREE.Vector3(), tmpN = new THREE.Vector3(), dirV = new THREE.Vector3();
+function walkStep(dt) {
+  let fx = 0, fy = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) fy += 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) fy -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) fx += 1;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) fx -= 1;
+  fx += stickVec.x; fy += stickVec.y;
+  const run = keys.has('ShiftLeft') || keys.has('ShiftRight') || stickVec.length() > 0.95;
+  const speed = run ? 3.6 : 1.7;
+  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const d = new THREE.Vector3().addScaledVector(fwd, fy).addScaledVector(right, fx);
+  if (d.lengthSq() > 1) d.normalize();
+  d.multiplyScalar(speed * dt);
+  for (let it = 0; it < 3 && d.lengthSq() > 1e-10; it++) {
+    const len = d.length();
+    dirV.copy(d).divideScalar(len);
+    let blocked = false;
+    for (const h of [STEP, 0.62, 0.85, 1.15, 1.6]) {
+      tmpO.set(feet.x, feet.y + h, feet.z);
+      const hit = hitFrom(tmpO, dirV, len + RADIUS);
+      if (hit && hit.face) {
+        tmpN.copy(hit.face.normal); tmpN.y = 0;
+        if (tmpN.lengthSq() < 1e-6) continue;
+        tmpN.normalize();
+        if (tmpN.dot(dirV) > 0) tmpN.negate();
+        const into = d.dot(tmpN);                       // záporné = míří do stěny
+        d.addScaledVector(tmpN, -into);                 // klouzání podél stěny
+        blocked = true;
+        break;
+      }
+    }
+    if (!blocked) break;
+  }
+  feet.add(d);
+  const g = groundBelow(feet, STEP);
+  if (g !== null) {
+    if (feet.y - g > 0.03) { vy -= 9.81 * dt; feet.y = Math.max(g, feet.y + vy * dt); if (feet.y === g) vy = 0; }
+    else { feet.y += (g - feet.y) * Math.min(1, dt * 14); vy = 0; }
+  }
+}
+
+// ---------- smyčka ----------
+const clock = new THREE.Clock();
+const lastCam = new THREE.Matrix4(), lastProj = new THREE.Matrix4();
+const PR_FULL = Math.min(window.devicePixelRatio || 1, 2);
+let prNow = PR_FULL, slowEma = 0, idleT = 0;
+function frame() {
+  const raw = clock.getDelta();
+  const dt = Math.min(raw, 0.05);
+  const dtc = Math.min(raw, 0.25);
+  stepFov(dtc);
+  if (mode === 'walk') { if (colliders.length) walkStep(dt); placeCamera(); }
+  else {
+    stepZoom(dtc);
+    // tlumení otáčení podle skutečného času – stejný pocit při 60 i při 10 snímcích za sekundu
+    orbit.dampingFactor = Math.min(1, Math.max(0.05, 1 - Math.pow(1 - 0.07, dtc * 60)));
+    orbit.update();
+  }
+  camera.updateMatrixWorld();
+  const moved = !lastCam.equals(camera.matrixWorld) || !lastProj.equals(camera.projectionMatrix);
+  if (!moved && dirty <= 0) {
+    idleT += raw;
+    if (prNow !== PR_FULL && idleT > 0.35) { prNow = PR_FULL; renderer.setPixelRatio(prNow); markDirty(2); }   // v klidu zpět plná ostrost
+    requestAnimationFrame(frame); return;
+  }
+  if (moved) {
+    idleT = 0;
+    slowEma = slowEma * 0.8 + Math.min(raw, 0.5) * 0.2;
+    if (slowEma > 0.055 && prNow > 0.75) { prNow = Math.max(0.75, prNow * 0.8); renderer.setPixelRatio(prNow); slowEma = 0.03; }   // slabá grafika: během pohybu nižší rozlišení
+  } else idleT += raw;
+  lastCam.copy(camera.matrixWorld); lastProj.copy(camera.projectionMatrix);
+  if (dirty > 0) dirty--;
+  if (cutting) {
+    // pozadí scény by při každém vykreslení smazalo i stencil – během řezu se maže jen jednou ručně
+    const bg = scene.background;
+    scene.background = null;
+    renderer.setClearColor(bg, 1);
+    renderer.autoClear = false;
+    renderer.clear();
+    renderer.clippingPlanes = [];
+    for (const o of transparentMeshes) o.visible = false;
+    for (const k of ['Z', 'X', 'Y']) {
+      const cap = caps[k];
+      if (!cap.visible) continue;
+      sBack.clippingPlanes = sFront.clippingPlanes = [CUTS[k].plane];
+      scene.overrideMaterial = sBack; renderer.render(scene, camera);
+      scene.overrideMaterial = sFront; renderer.render(scene, camera);
+      for (const kk of ['Z', 'X', 'Y']) caps[kk].layers.set(kk === k ? 0 : 1);
+      renderer.render(capScene, camera);
+    }
+    scene.overrideMaterial = null;
+    for (const o of transparentMeshes) o.visible = true;
+    renderer.clippingPlanes = activePlanes;
+    renderer.render(scene, camera);
+    renderer.autoClear = true;
+    scene.background = bg;
+  } else {
+    renderer.clippingPlanes = [];
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+
+function resize() {
+  markDirty(5);
+  const w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+if (isTouch) { $('help').open = false; }
+</script>
+
+</body></html>

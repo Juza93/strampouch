@@ -1,0 +1,79 @@
+PROHLÍŽEČKA ŠTRAMPOUCH – JAK JI DÁT NA INTERNET PŘES GITHUB PAGES (zdarma)
+=========================================================================
+
+Co je v této složce
+-------------------
+  index.html   samotná prohlížečka (po otevření se načte Dům Štrampouch 17, tlačítkem Château Štrampouch)
+  data\        3D modely rozdělené na menší soubory (největší má 6 MB)
+  lib\         3D knihovna three.js – stránka ji nebere odjinud
+  .nojekyll    prázdný pomocný soubor (GitHub díky němu soubory jen zveřejní a nic s nimi nedělá)
+  NAVOD.txt    tento návod
+
+Celkem asi 170 MB a 42 souborů. GitHub Pages zvládne web do 1 GB a soubory nahrané
+přes prohlížeč do 25 MB, takže vše projde.
+
+Poklepáním na index.html na počítači se prohlížečka NEOTEVŘE – prohlížeč z bezpečnostních
+důvodů nenačte data modelu ze souborů na disku. Musí běžet z webu (viz níže).
+Na počítači bez internetu používej offline verzi Strampouch_3D_prohlizecka_offline.html.
+
+
+1) ZALOŽENÍ ÚČTU (jen poprvé, asi 3 minuty)
+-------------------------------------------
+  1. Otevři https://github.com/signup
+  2. Zadej e-mail, heslo a uživatelské jméno.
+     Uživatelské jméno bude součástí adresy webu: https://UZIVATELSKE-JMENO.github.io/strampouch/
+  3. Potvrď kód nebo odkaz, který GitHub pošle e-mailem. Bezplatný účet (Free) stačí.
+
+
+2) VYTVOŘENÍ ÚLOŽIŠTĚ (asi 1 minuta)
+------------------------------------
+  1. Vpravo nahoře klikni na „+“ → „New repository“.
+  2. Repository name:  strampouch
+  3. Nech zvolené „Public“ (veřejné) – zdarma web funguje jen z veřejného úložiště.
+  4. Nic dalšího nezaškrtávej a klikni na „Create repository“.
+
+
+3) NAHRÁNÍ SOUBORŮ (podle rychlosti připojení 5–20 minut)
+---------------------------------------------------------
+  1. Na stránce nového úložiště klikni na odkaz „uploading an existing file“
+     (jinak: tlačítko „Add file“ → „Upload files“).
+  2. Na počítači rozbal  strampouch_web_github.zip  a otevři rozbalenou složku.
+  3. Označ v ní všechno (Ctrl+A) – index.html, NAVOD.txt, .nojekyll a složky data a lib –
+     a přetáhni to myší do okna prohlížeče na plochu „Drag files here…“.
+     Složky data a lib se přenesou i se svým obsahem.
+  4. Počkej, až se nahrají všechny soubory (dole je jejich seznam, celkem 42).
+  5. Dole klikni na zelené tlačítko „Commit changes“.
+
+
+4) ZAPNUTÍ WEBU (asi 2 minuty)
+------------------------------
+  1. V úložišti nahoře klikni na „Settings“ (ozubené kolo).
+  2. V levém menu klikni na „Pages“.
+  3. V části „Build and deployment“ nastav:
+        Source:  Deploy from a branch
+        Branch:  main   a vedle   / (root)
+     a klikni na „Save“.
+  4. Za 1–3 minuty se nahoře na stejné stránce objeví „Your site is live at
+     https://UZIVATELSKE-JMENO.github.io/strampouch/“ a tlačítko „Visit site“.
+     (Když tam ještě není, obnov stránku za chvíli.)
+
+  Tuto adresu pak pošli komukoli. Návštěvník nic nezakládá ani neinstaluje,
+  stačí mu internetový prohlížeč. Web běží na serverech GitHubu – tvůj počítač může být vypnutý.
+  První načtení Château trvá podle rychlosti připojení desítky sekund.
+
+
+5) AKTUALIZACE PO ZMĚNĚ MODELU
+------------------------------
+  1. Rozbal novou verzi balíčku.
+  2. V úložišti klikni na „Add file“ → „Upload files“ a přetáhni nové soubory
+     (většinou stačí složka data, případně i index.html). Soubory se stejným názvem se přepíší.
+  3. „Commit changes“. Za 1–2 minuty je na webu nová verze (v prohlížeči případně Ctrl+F5).
+
+
+Poznámky
+--------
+  • Úložiště je veřejné: soubory modelu si může kdokoli prohlédnout i stáhnout přímo na GitHubu.
+  • GitHub Pages má měkký limit přenosu 100 GB za měsíc – to je řádově stovky načtení Château.
+  • Web vypneš: Settings → Pages → „Unpublish site“. Úplné smazání: Settings → General →
+    úplně dole „Delete this repository“.
+  • Názvy tlačítek se v rozhraní GitHubu občas mírně mění; postup zůstává stejný.
